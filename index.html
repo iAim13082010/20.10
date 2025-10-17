@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Made by VAK</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f6b1b1 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: zoomIn 0.6s ease-out;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .input-display {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            color: #333;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-all;
+            transition: all 0.5s ease;
+        }
+
+        .input-display.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .envelope-icon {
+            font-size: 48px;
+            cursor: pointer;
+            animation: pop-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes pop-in {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .key {
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .key:active {
+            transform: scale(0.95);
+            background: #d97b97;
+            color: white;
+        }
+
+        .key:hover:not(:disabled) {
+            background: #e8e8e8;
+        }
+
+        .key-function {
+            background: #d97b97;
+            color: white;
+            grid-column: span 1;
+        }
+
+        .key-function:hover {
+            background: #c66285;
+        }
+
+        .key-function:active {
+            background: #b54975;
+        }
+
+        .key-delete {
+            grid-column: span 1;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .key-delete:active {
+            background: #d97b97;
+        }
+
+        .key-enter {
+            grid-column: span 1;
+        }
+
+        .backspace-icon::before {
+            content: '⌫';
+        }
+
+        .check-icon::before {
+            content: '✓';
+        }
+
+        /* Modal Dialog */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 280px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content h2 {
+            color: #d97b97;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-content button {
+            background: #d97b97;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-content button:hover {
+            background: #c66285;
+        }
+
+        /* Letter Animation */
+        .letter-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            z-index: 2000;
+            pointer-events: auto;
+        }
+
+        .letter-container.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .letter {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 10px;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: letterRise 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes letterRise {
+            0% {
+                opacity: 0;
+                transform: translateY(100px) rotateX(45deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        .letter-header {
+            font-size: 14px;
+            color: #d97b97;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .letter-content {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .letter-signature {
+            color: #999;
+            font-size: 12px;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 15px;
+        }
+
+        .rose-decoration {
+            font-size: 24px;
+            margin: 15px 0;
+        }
+
+        .close-letter {
+            margin-top: 20px;
+            color: #d97b97;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 15px;
+            }
+
+            .title {
+                font-size: 20px;
+                margin-bottom: 8px;
+            }
+
+            .hint {
+                font-size: 12px;
+                margin-bottom: 18px;
+            }
+
+            .key {
+                padding: 14px;
+                font-size: 16px;
+            }
+
+            .input-display {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">💝 NHẬP PASS ĐIII 💝</div>
+        <div class="hint">Gợi ý: Ngày hôm nay áaa!!</div>
+        <div class="input-display" id="display"></div>
+        <div class="envelope-icon" id="envelope" style="display: none;">💌</div>
+        
+        <div class="keypad" id="keypad">
+            <button class="key" onclick="addNumber('1')">1</button>
+            <button class="key" onclick="addNumber('2')">2</button>
+            <button class="key" onclick="addNumber('3')">3</button>
+            
+            <button class="key" onclick="addNumber('4')">4</button>
+            <button class="key" onclick="addNumber('5')">5</button>
+            <button class="key" onclick="addNumber('6')">6</button>
+            
+            <button class="key" onclick="addNumber('7')">7</button>
+            <button class="key" onclick="addNumber('8')">8</button>
+            <button class="key" onclick="addNumber('9')">9</button>
+            
+            <button class="key key-function key-delete" onclick="return false;"><span class="backspace-icon"></span></button>
+            <button class="key" onclick="addNumber('0')">0</button>
+            <button class="key key-function key-enter" onclick="submit()"><span class="check-icon"></span></button>
+        </div>
+    </div>
+
+    <!-- Error Dialog Modal -->
+    <div class="modal" id="errorModal">
+        <div class="modal-content">
+            <h2>Sai rồi!</h2>
+            <p id="errorMessage">Mã khẩu không chính xác. Vui lòng thử lại.</p>
+            <button onclick="closeErrorModal()">OK</button>
+        </div>
+    </div>
+
+    <!-- Letter Modal -->
+    <div class="letter-container" id="letterContainer">
+        <div class="letter">
+            <div class="letter-header">Gửi các bạn nữ!!</div>
+            <div class="rose-decoration">💝💝💝</div>
+            <div class="letter-content">
+                Gửi một nửa tuyệt vời của lớp 10A10!<br>
+                Nay là ngày 20/10 của hội cj em, các thành viên ae nam vương xin gửi lời chúc chân thành nhất đến các bạn.<br>
+                Chúc các cô gái của chúng ta luôn:<br>
+                <br>· Xinh tươi, rạng rỡ<br>
+                · Mạnh mẽ, tự tin<br>
+                · Hạnh phúc, lạc quan<br>
+                <br>Cảm ơn các bạn vì đã luôn là điểm sáng và là màu sắc không thể thiếu của lớp. Chúc các bạn có một ngày 20/10 thật ý nghĩa, tràn ngập niềm vui!
+            </div>
+            <div class="rose-decoration">💝💝💝</div>
+            <div class="letter-signature">Forever yours ✨</div>
+            <div class="close-letter" onclick="closeLetter()">Đóng thư</div>
+        </div>
+    </div>
+
+    <script>
+        let passcode = '';
+        let attempts = 0;
+
+        function addNumber(num) {
+            if (passcode.length < 10) {
+                passcode += num;
+                updateDisplay();
+            }
+        }
+
+        function clear() {
+            passcode = passcode.slice(0, -1);
+            updateDisplay();
+        }
+
+        function submit() {
+            if (passcode === '2010') {
+                showSuccess();
+            } else {
+                attempts++;
+                if (attempts === 3) {
+                    showErrorWithHint();
+                } else {
+                    showError(attempts);
+                }
+            }
+        }
+
+        function updateDisplay() {
+            const display = document.getElementById('display');
+            display.textContent = passcode;
+        }
+
+        function showError(count) {
+            const modal = document.getElementById('errorModal');
+            const message = document.getElementById('errorMessage');
+            const remaining = 3 - count;
+            message.textContent = `Sai rồi! Thử lại điii.`;
+            modal.classList.add('show');
+            passcode = '';
+            updateDisplay();
+        }
+
+        function showErrorWithHint() {
+            const modal = document.getElementById('errorModal');
+            const message = document.getElementById('errorMessage');
+            message.innerHTML = `Sai quá nhiều lần!<br><br><strong>Gợi ý: 20/10 - Ngày Phụ nữ Việt Nam</strong>`;
+            modal.classList.add('show');
+            passcode = '';
+            updateDisplay();
+        }
+
+        function closeErrorModal() {
+            document.getElementById('errorModal').classList.remove('show');
+        }
+
+        function showSuccess() {
+            const display = document.getElementById('display');
+            const keypad = document.getElementById('keypad');
+            const envelope = document.getElementById('envelope');
+            
+            display.classList.add('hidden');
+            keypad.style.opacity = '0';
+            keypad.style.pointerEvents = 'none';
+            
+            setTimeout(() => {
+                display.style.display = 'none';
+                keypad.style.display = 'none';
+                envelope.style.display = 'block';
+            }, 500);
+        }
+
+        function showLetter() {
+            document.getElementById('letterContainer').classList.add('show');
+        }
+
+        function closeLetter() {
+            document.getElementById('letterContainer').classList.remove('show');
+        }
+
+        document.getElementById('envelope').addEventListener('click', showLetter);
+    </script>
+</body>
+</html>
